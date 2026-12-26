@@ -4,7 +4,7 @@ Make your first animated car with one HTML file. Inspired by my Nissan reel, thi
 
 ## Run it
 
-1. Choose **Code â†’ Download ZIP** and unzip it.
+1. Choose **Code → Download ZIP** and unzip it.
 2. Open **index.html** in Chrome while online. Three.js loads from jsDelivr.
 3. Edit the file in a text editor, save and refresh.
 
