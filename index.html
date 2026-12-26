@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunset Drive â€¢ Three.js Car Starter</title>
+<style>
+body{margin:0;background:#ffc495;color:#231937;font: bold 16px system-ui}
+header{position:absolute;top:7%;width:100%;text-align:center;letter-spacing:.25em}
+h1{font-size:min(10vw,8vh);letter-spacing:-.06em;margin:0}
+canvas{display:block}
+</style>
+<header>THREE.JS / 01<h1>Sunset Drive</h1></header>
+<script type="module">
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const speed = 14; // metres per second
+const scene = new T.Scene();
+scene.background = new T.Color(0xffc495);
+scene.fog = new T.Fog(0xffc495, 9, 40);
+const camera = new T.PerspectiveCamera(42, 1, .1, 80);
+const renderer = new T.WebGLRenderer({antialias:true});
+document.body.append(renderer.domElement);
+function resize(){
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', resize);
+resize();
+scene.add(new T.HemisphereLight(0xfffaff, 0xc6a0d8, 2));
+const sun = new T.DirectionalLight(0xffedcd, 2.4);
+sun.position.set(4, 6, 3);
+scene.add(sun);
+
+function mesh(parent, geometry, color, x, y, z){
+  const item = new T.Mesh(geometry, new T.MeshStandardMaterial({color}));
+  item.position.set(x,y,z);
+  parent.add(item);
+  return item;
+}
+function box(parent, color, x,y,z, w,h,d){
+  return mesh(parent,new T.BoxGeometry(w,h,d),color,x,y,z);
+}
+
+// Build a small coupe from primitives. Front faces positive Z.
+const car = new T.Group();
+scene.add(car);
+const paint = 0xff4131;
+const dark = 0x19172c;
+box(car,dark,0,.012,0,2,.02,4);
+box(car,paint,0,.61,0,1.96,.6,4.1);
+box(car,dark,0,1.13,-.25,1.72,.47,2.1);
+box(car,paint,0,1.4,-.25,1.78,.09,2.15);
+box(car,dark,0,.49,2.06,1.6,.18,.04);
+box(car,paint,0,.98,-1.87,2,.09,.3);
+const wheels = [];
+for(const side of [-1,1]){
+  box(car,0xfff7ce,side*.64,.77,2.06,.53,.17,.05);
+  box(car,paint,side*.86,1.13,-.52,.04,.47,.12);
+  for(const z of [-1.29,1.29]){
+    const wheel = new T.Group();
+    wheel.position.set(side*.93,.39,z);
+    car.add(wheel);
+    wheels.push(wheel);
+    mesh(wheel,new T.CylinderGeometry(.39,.39,.29,24),dark,0,0,0).rotation.z=Math.PI/2;
+    for(let i=0;i<3;i++)
+      box(wheel,0xeee7db,side*.15,0,0,.03,.49,.07).rotation.x=i*Math.PI/3;
+  }
+}
+
+// Repeat identical road sections behind the moving wheels.
+box(scene,0x363049,0,-.06,0,120,.12,120);
+const sections = [];
+for(let i=0;i<12;i++){
+  const section = new T.Group();
+  scene.add(section);
+  sections.push(section);
+  for(const side of [-1,1]){
+    box(section,0xffdfae,side*2,.01,0,.11,.015,2.6);
+    box(section,0xe87857,side*4,.24,0,.24,.48,5);
+    box(section,0x634465,side*4,.85,0,.12,1.3,.12);
+    mesh(section,new T.ConeGeometry(5,7+i%4,5),0xa56476,side*11,0,0);
+  }
+}
+const clock = new T.Clock();
+renderer.setAnimationLoop(()=>{
+  const t = clock.getElapsedTime();
+  const distance = speed*t;
+  sections.forEach((s,i)=>s.position.z=15-i*5-distance%5);
+  wheels.forEach(w=>w.rotation.x=distance/.39);
+  const angle = .62 + .24*Math.sin(t*.7);
+  const radius = Math.max(7, 6.7/camera.aspect);
+  camera.position.set(radius*Math.sin(angle),radius*.32,radius*Math.cos(angle));
+  camera.lookAt(0,1.1,0);
+  renderer.render(scene,camera);
+});
+</script>
+</html>
